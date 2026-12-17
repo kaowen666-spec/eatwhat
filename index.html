@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EatWhat 今天吃什麼</title>
-<meta name="claude:search" content="EatWhat is a restaurant recommender for Hualien City and Zhixue village near National Dong Hwa University. Pick a meal (breakfast, lunch, dinner, late night), budget, range and cuisine, and it suggests a place that is open then, ranked by a decision tree that learns from your likes and rejection reasons. Warm beige and brown app-style interface with navigation links, a learned-tree view and an editable restaurant list.">
+<meta name="claude:search" content="EatWhat is a restaurant recommender with a chat mode where you type what you feel like eating, for Hualien City and Zhixue village near National Dong Hwa University. Pick a meal (breakfast, lunch, dinner, late night), budget, range and cuisine, and it suggests a place that is open then, ranked by a decision tree that learns from your likes and rejection reasons. Warm beige and brown app-style interface with navigation links, a learned-tree view and an editable restaurant list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,7 @@ nav button[aria-current=true]{background:var(--bg);color:var(--deep);opacity:1;f
   <div class="logo">EatWhat<small>今天吃什麼？</small></div>
   <nav id="nav">
     <button data-v="decide" aria-current="true">幫我決定</button>
+    <button data-v="chat">聊天點餐</button>
     <button data-v="learn">喜好學習</button>
     <button data-v="data">餐廳資料</button>
   </nav>
@@ -213,6 +214,39 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
       <div class="acts" style="margin-top:8px"><button class="btn" id="copy" type="button">複製</button><button class="btn" id="imp" type="button">匯入貼上的資料</button></div>
     </div>
   </div>
+</div></section>
+
+<style>
+.chatw{max-width:760px;margin:0 auto;background:var(--card);border-radius:28px;display:flex;flex-direction:column;height:min(78vh,820px);min-height:460px;overflow:hidden}
+.chathead{background:var(--deep);color:var(--card);padding:14px 20px;display:flex;align-items:center;gap:10px}
+.chathead b{font:700 20px Quicksand,"Noto Sans TC",sans-serif}
+.chathead span{font-size:13px;opacity:.85}
+.chathead button{margin-left:auto;background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px;white-space:pre-line;line-height:1.5}
+.bot{background:var(--card);align-self:flex-start;border-bottom-left-radius:6px}
+.me{background:var(--brown);color:var(--card);align-self:flex-end;border-bottom-right-radius:6px}
+.typing{color:var(--mute);font-size:14px}
+.rcard{background:var(--card);align-self:flex-start;border-radius:18px;padding:14px;max-width:92%;border:2px solid var(--band);white-space:normal}
+.rcard h4{margin:4px 0;font-size:22px;color:var(--deep)}
+.rcard .pr{color:var(--acc);font-weight:900;font-size:20px}
+.rcard ul{margin:6px 0;padding-left:1.2em;font-size:14px}
+.rcard a{color:var(--brown);font-weight:700;margin-right:12px;font-size:14px}
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0;background:var(--card)}
+.qr button{border:1px solid var(--brown);background:var(--card);color:var(--deep);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}
+.qr button:hover{background:var(--soft)}
+.cin{display:flex;gap:8px;padding:10px 12px 14px;background:var(--card)}
+.cin input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:16px;background:var(--bg);min-height:46px}
+.cin button{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:0 18px;font-weight:700;min-height:46px}
+</style>
+<section class="view" id="v-chat"><div class="wrap">
+  <div class="chatw">
+    <div class="chathead"><b>EatWhat</b><span>用聊的告訴我你想吃什麼</span><button id="cReset" type="button">重新開始</button></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="qr" id="qr"></div>
+    <form class="cin" id="cForm"><input id="cIn" autocomplete="off" placeholder="例如：想吃便宜的麵，走路能到" aria-label="輸入訊息"><button type="submit">送出</button></form>
+  </div>
+  <p class="note" style="text-align:center">聊天推薦和「幫我決定」用同一個決策樹與同一份回饋紀錄。</p>
 </div></section>
 
 <div class="toast" id="toast" role="status"></div>
@@ -431,7 +465,7 @@ function show(){const{q,list,relaxed}=LAST;const el=$("result");
   el.innerHTML=`<div class="pick">
     <span class="tag">${esc(r.a)}</span><span class="tag">${esc(r.c)}</span>${relaxed?`<span class="tag" style="color:var(--acc)">範圍內沒有，已改找最近的</span>`:""}
     <h3>${esc(r.n)}</h3>
-    <div class="score"><b>${Math.round(c.p*100)}%</b><span>決策樹預測你較可能喜歡</span></div>
+    <div class="score"><b>${Math.round(c.p*100)}%</b><span>決策樹預測的喜歡機率</span></div>
     <div>${esc(r.d||"")}</div>
     <div class="facts">
       <div><small>距離${esc(q.locName)}</small><strong>約 ${c.dist.toFixed(1)} 公里</strong></div>
@@ -458,7 +492,7 @@ function show(){const{q,list,relaxed}=LAST;const el=$("result");
   el.querySelectorAll(".alt button").forEach(b=>b.onclick=()=>{const i=LAST.list.findIndex(x=>x.r.id===b.dataset.id);const it=LAST.list.splice(i,1)[0];
     LAST.list.unshift(it);skip.delete(it.r.id);show()});
 }
-function fb(c,like,reason){S.fb.push({id:c.r.id,n:c.r.n,c:c.r.c,like,reason:reason||null,x:c.x,t:Date.now(),meal:LAST.q.meal});save()}
+function fb(c,like,reason,meal){S.fb.push({id:c.r.id,n:c.r.n,c:c.r.c,like,reason:reason||null,x:c.x,t:Date.now(),meal:meal??LAST.q.meal});save()}
 $("go").onclick=decide;
 
 // ---------- 喜好學習頁 ----------
@@ -496,10 +530,95 @@ $("imp").onclick=()=>{try{const arr=JSON.parse($("io").value);if(!Array.isArray(
   arr.forEach(r=>{if(r&&r.n&&Array.isArray(r.h)&&!S.custom.some(x=>x.id===r.id)){S.custom.push({id:String(r.id||"c"+Date.now()+k),n:String(r.n),a:r.a==="花蓮市"?"花蓮市":"志學",c:CU.includes(r.c)?r.c:CU[1],p:+r.p||100,ad:String(r.ad||""),lat:+r.lat||23.9035,lng:+r.lng||121.536,h:r.h.map(x=>[String(x[0]),String(x[1]),String(x[2])]),d:String(r.d||"匯入店家"),custom:true});k++}});
   save();renderData();toast("匯入 "+k+" 家")}catch(e){toast("格式不對，請貼上匯出的 JSON")}};
 
+
+// ---------- 聊天點餐 ----------
+const CK=[["早餐/早午餐",/早午餐|蛋餅|吐司|漢堡蛋|三明治|豆漿/],["麵食/小吃",/麵|扁食|餛飩|水餃|鍋貼|肉羹|羹|小籠|包子|蔥油餅/],["便當/飯",/飯|便當|燒臘|雞腿|熱炒|簡餐/],["日式",/日式|日本|丼|咖哩|壽司|烏龍|拉麵|生魚/],["韓式",/韓/],["西式/異國",/漢堡|牛排|義大利|西式|美式|甜點|咖啡/],["火鍋/麻辣",/火鍋|鍋物|涮|麻辣|小火鍋/],["宵夜/炸物滷味",/炸|雞排|滷味|鹹水雞|鹽水雞|關東煮|鴨頭|臭豆腐/],["餐酒館/燒烤",/燒烤|串燒|燒鳥|燒肉|居酒|喝酒|酒/],["海鮮/特色",/海鮮|烤魚|原住民/]];
+const LK=[[0,/東華|學校|校本部|宿舍|圖書館/],[1,/志學街|後門|中正路/],[2,/火車站.*志學|志學.*(車站|火車站)/],[3,/花蓮(火)?車站|花蓮站/],[4,/市區|花蓮市/],[5,/東大門|夜市/]];
+const C={};let cBusy=false;
+function cInit(){Object.assign(C,{loc:null,meal:st.meal,day:new Date().getDay(),dayLabel:"今天",budget:+$("budget").value||150,range:3,cu:new Set(),ex:new Set(),skip:new Set(),cur:null,step:"loc",asked:false})}
+const log=$("log");
+function bubble(t,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function qr(list){$("qr").innerHTML=list.map(x=>`<button type="button">${esc(x)}</button>`).join("")}
+function say(lines,quick){cBusy=true;const t=bubble("EatWhat 正在想…","bot typing");qr([]);
+  return new Promise(res=>setTimeout(()=>{t.remove();(Array.isArray(lines)?lines:[lines]).forEach(l=>typeof l==="string"?bubble(l,"bot"):(log.appendChild(l),log.scrollTop=log.scrollHeight));qr(quick||[]);cBusy=false;res()},450))}
+let started=false;
+function chatStart(){if(started)return;started=true;cInit();greet()}
+function greet(){const m=MEALS[C.meal][1];
+  say(["嗨！我是 EatWhat，幫你決定今天吃什麼 🍽",`現在差不多是${m}時間。你在哪附近呢？`],LOCS.map(l=>l[0]))}
+function parse(t){const got=[];
+  const mm2=[[0,/早餐|早上|早午餐/],[1,/午餐|中午|午飯/],[2,/晚餐|晚上|晚飯/],[3,/宵夜|消夜|半夜|深夜/]].find(([,re])=>re.test(t));
+  if(mm2){C.meal=mm2[0];got.push(MEALS[C.meal][1])}
+  if(/明天/.test(t)){const d=new Date();d.setDate(d.getDate()+1);C.day=d.getDay();C.dayLabel="明天";got.push("明天")}
+  const lk=LK.find(([,re])=>re.test(t));if(lk){C.loc=lk[0];got.push(LOCS[lk[0]][0])}
+  const n=t.match(/(\d{2,4})\s*(元|塊|以內|內|左右)?/);if(n&&+n[1]>=30&&+n[1]<=2000){C.budget=+n[1];got.push("預算 "+C.budget+" 元")}
+  else if(/便宜|省錢|月底|窮|銅板/.test(t)){C.budget=100;got.push("預算 100 元內")}
+  else if(/大餐|慶祝|貴一點|不限預算|犒賞/.test(t)){C.budget=600;got.push("預算放寬到 600 元")}
+  if(/走路|步行|不想騎車|很近|附近就好|沒有車|沒車/.test(t)){C.range=1.5;got.push("走路可到")}
+  else if(/騎車|機車|開車|遠一點/.test(t)){C.range=10;got.push("騎車範圍")}
+  const neg=t.match(/(不想吃|不要|不吃|除了)(.{1,6})/);
+  if(neg){CK.forEach(([c,re])=>{if(re.test(neg[2])){C.ex.add(c);C.cu.delete(c);got.push("不要"+c)}})}
+  const rest=neg?t.replace(neg[0],""):t;
+  CK.forEach(([c,re])=>{if(re.test(rest)&&!C.ex.has(c)){C.cu.add(c);got.push(c)}});
+  if(/都可以|隨便|都行|你決定|沒差/.test(t)){C.cu.clear();got.push("什麼都可以")}
+  return got}
+function cq(){const L=LOCS[C.loc??0],m=MEALS[C.meal];return{lat:L[1],lng:L[2],locName:L[0],day:C.day,dayLabel:C.dayLabel,meal:C.meal,ws:mm(m[2]),we:mm(m[3]),budget:C.budget,range:C.range,cu:new Set(C.cu)}}
+function card(c,q){const r=c.r,[,seg]=overlap(r,q.day,q.ws,q.we),walk=c.dist<=1.5,mins=Math.max(1,Math.round(walk?c.dist/5*60:c.dist/30*60+3));
+  const why=[];if(q.cu.size&&q.cu.has(r.c))why.push("符合你想吃的"+r.c);
+  why.push(r.p<=q.budget?`人均約 ${r.p} 元，在預算內`:`人均約 ${r.p} 元，比預算多 ${r.p-q.budget} 元`);
+  why.push(`${walk?"步行":"騎車"}約 ${mins} 分鐘（${c.dist.toFixed(1)} 公里）`);
+  why.push(`${q.dayLabel}${MEALS[q.meal][1]}時段 ${fmt(seg[0])}–${fmt(seg[1])} 有開`);
+  const dest=encodeURIComponent(r.n+" "+r.ad);
+  const d=document.createElement("div");d.className="rcard";
+  d.innerHTML=`<span class="tag">${esc(r.a)}</span><span class="tag">${esc(r.c)}</span><h4>${esc(r.n)}</h4><div>${esc(r.d||"")}</div><div><span class="pr">${Math.round(c.p*100)}%</span> 決策樹預測的喜歡機率</div><ul>${why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul><a href="https://www.google.com/maps/dir/?api=1&origin=${q.lat},${q.lng}&destination=${dest}&travelmode=${walk?"walking":"driving"}" target="_blank" rel="noopener">導航</a><a href="https://www.google.com/maps/search/?api=1&query=${dest}" target="_blank" rel="noopener">看 Google 評分</a>`;return d}
+const ACT=["就吃這家！","換一家","為什麼推薦這家？","太貴","太遠","不想吃這類"];
+function recommend(prefix){const q=cq();const res=rank(q);
+  let list=res.list.filter(c=>!C.ex.has(c.r.c)&&!C.skip.has(c.r.id));
+  if(C.cu.size){const m=list.filter(c=>C.cu.has(c.r.c));
+    if(m.length)list=m;else if(list.length){prefix=(prefix?prefix+"\n":"")+`範圍內現在沒有開著的「${[...C.cu].join("、")}」，先推薦其他有開的。`}}
+  if(!list.length){C.cur=null;C.step="want";
+    return say([(prefix?prefix+"\n":"")+(res.openCount?"符合這些條件、而且現在有開的店，我找不到了 😢":"這個時段附近好像都沒開 😢"),"要不要放寬一點？"],["預算放寬","範圍放大","什麼都可以","換成宵夜","重新開始"])}
+  const c=list[0];C.cur={c,q};C.step="rec";
+  const lead=(prefix?prefix+"\n":"")+(res.relaxed?"範圍內沒有營業的店，我改找最近的：":c.p<.5?"條件比較嚴，這家是目前最接近的：":["那我推薦這家 👇","這家你應該會喜歡 👇","試試看這家？"][Math.floor(Math.random()*3)]);
+  return say([lead,card(c,q),list.length>1?`還有 ${list.length-1} 家候選。吃這家，還是換一家？`:"這是最後一家符合條件的了。"],ACT)}
+function explain(){const c=C.cur.c;const last={};c.path.forEach(([f,th,yes])=>last[f]=condTxt(f,th,yes));const lines=Object.values(last).map(x=>"・"+x);
+  return say(["決策樹是這樣判斷的：\n"+(lines.length?lines.join("\n"):"・資料還太少，先依營業時間和距離排序"),`所以預測你喜歡這家的機率是 ${Math.round(c.p*100)}%。你的回饋越多，這棵樹就越像你。`],ACT)}
+function reject(reason){const{c,q}=C.cur;if(reason)fb(c,false,reason,q.meal);C.skip.add(c.r.id);
+  let pre={"太貴":"收到，下次會少推貴的。","太遠":"了解，找近一點的。","不想吃這類":`好，這次先跳過「${c.r.c}」。`,"最近吃過":"OK，三天內不會再推它。","其他":"好的，記下來了。"}[reason]||"好，換一家。";
+  if(reason==="不想吃這類"){C.ex.add(c.r.c);C.cu.delete(c.r.c)}
+  if(reason==="太貴"&&C.budget>c.r.p-10)C.budget=Math.max(40,c.r.p-10);
+  if(reason==="太遠")C.range=Math.max(0.8,Math.min(C.range,c.dist-0.2));
+  return recommend(pre)}
+async function handle(t){if(cBusy)return;t=t.trim();if(!t)return;bubble(t,"me");$("cIn").value="";
+  if(/^重新開始$|重來|重新/.test(t)){log.innerHTML="";cInit();return greet()}
+  if(C.step==="rec"&&C.cur){
+    const rs0=REASONS.find(x=>t.includes(x))||(/貴/.test(t)?"太貴":/遠/.test(t)?"太遠":/吃過/.test(t)?"最近吃過":/這類|膩/.test(t)?"不想吃這類":null);
+    if(rs0)return reject(rs0);
+    if(/就吃這家|就這家|吃這家|^好$|^好啊|^好喔|^ok$|就它|決定了/i.test(t)){fb(C.cur.c,true,null,C.cur.q.meal);C.step="done";
+      return say([`好，就決定是「${C.cur.c.r.n}」！祝你吃得開心 😋`,"我已經把這次選擇記下來，下次會推得更準。"],["再推薦一次","重新開始"])}
+    if(/為什麼|理由|怎麼算|原因是/.test(t))return explain();
+    if(/^換一家$|^換$|下一家|換別的|不要這家|不喜歡/.test(t)){C.step="why";return say("為什麼不想吃這家？告訴我原因，下次會推得更準。",REASONS.concat(["沒特別原因"]))}
+  }
+  if(C.step==="why"){if(/沒特別|沒有|不知道|跳過/.test(t))return reject(null);
+    const rs=REASONS.find(x=>t.includes(x))||(/貴/.test(t)?"太貴":/遠/.test(t)?"太遠":/吃過/.test(t)?"最近吃過":/這類|膩|不想吃/.test(t)?"不想吃這類":"其他");return reject(rs)}
+  if(/再推薦|再來一家|再一次/.test(t)){C.skip.clear();return recommend()}
+  if(/預算放寬/.test(t)){C.budget=Math.max(C.budget*2,300);return recommend("預算放寬到 "+C.budget+" 元。")}
+  if(/範圍放大/.test(t)){C.range=30;return recommend("範圍放大到花蓮市和志學都算。")}
+  if(/換成宵夜/.test(t)){C.meal=3;return recommend("改找宵夜。")}
+  const i=LOCS.findIndex(l=>l[0]===t);if(i>=0)C.loc=i;
+  const got=i>=0?[LOCS[i][0]]:parse(t);
+  if(C.loc==null){return say(got.length?`好的（${got.join("、")}）。那你現在在哪附近？`:"我先確認一下，你現在在哪附近？",LOCS.map(l=>l[0]))}
+  if(C.step==="loc"){C.step="want";
+    if(got.length<=1)return say([`OK，${LOCS[C.loc][0]}出發。`,`${MEALS[C.meal][1]}想吃什麼？預算多少？可以直接打字，例如「100 元內的飯」「想吃韓式」「不要麵」。`],["什麼都可以","便宜就好","想吃飯","想吃麵","日式","火鍋","走路能到就好"])}
+  if(!got.length&&C.step!=="rec")return say("這句我沒聽懂 😅 可以告訴我想吃的種類（飯、麵、日式、火鍋…）、預算或距離。",["什麼都可以","便宜就好","想吃飯","想吃麵","重新開始"]);
+  return recommend(got.length?"收到："+got.join("、")+"。":"")}
+$("cForm").onsubmit=e=>{e.preventDefault();handle($("cIn").value)};
+$("qr").onclick=e=>{const b=e.target.closest("button");if(b)handle(b.textContent)};
+$("cReset").onclick=()=>{if(cBusy)return;log.innerHTML="";cInit();greet()};
+
 // ---------- 分頁 ----------
-const VIEWS={decide:"v-decide",learn:"v-learn",data:"v-data"};
+const VIEWS={decide:"v-decide",chat:"v-chat",learn:"v-learn",data:"v-data"};
 function go(v){if(!VIEWS[v])v="decide";document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
-  $("v-decide").style.display=v==="decide"?"":"none";$("v-learn").classList.toggle("on",v==="learn");$("v-data").classList.toggle("on",v==="data");
+  $("v-decide").style.display=v==="decide"?"":"none";$("v-learn").classList.toggle("on",v==="learn");$("v-data").classList.toggle("on",v==="data");$("v-chat").classList.toggle("on",v==="chat");if(v==="chat")chatStart();
   if(v==="learn")renderLearn();if(v==="data")renderData()}
 $("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;location.hash=b.dataset.v==="decide"?"":b.dataset.v;go(b.dataset.v)};
 window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
